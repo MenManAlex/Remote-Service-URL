@@ -118,6 +118,7 @@
       background: rgba(99, 230, 190, .08);
     }
     .url {
+      display: block;
       min-height: 42px;
       margin: 17px 0 14px;
       padding: 10px 12px;
@@ -127,6 +128,10 @@
       background: rgba(0, 0, 0, .2);
       color: var(--muted);
       font: 12px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      text-decoration: none;
+    }
+    .url[href="#"] {
+      cursor: default;
     }
     .actions {
       display: flex;
@@ -191,7 +196,7 @@
   <main>
     <div class="eyebrow"><span class="dot"></span>固定入口</div>
     <h1>远程服务入口</h1>
-    <p class="intro">这里会自动显示电脑当前正在使用的访问地址。隧道发生变化后，页面通常会在约一分钟内更新。</p>
+    <p class="intro">这里会自动显示电脑当前正在使用的访问地址。复制时必须包含 <code>?token=...</code>；更建议直接点击“打开”。</p>
 
     <section class="grid">
       <article class="service">
@@ -202,10 +207,10 @@
           </div>
           <span class="badge" id="deepseek-status">等待地址</span>
         </div>
-        <div class="url" id="deepseek-url">尚未发布</div>
+        <a class="url" id="deepseek-url" href="#" target="_blank" rel="noopener">尚未发布</a>
         <div class="actions">
           <a class="button" id="deepseek-open" href="#" target="_blank" rel="noopener">打开 DeepSeek</a>
-          <button class="button secondary" type="button" data-copy="deepseek">复制地址</button>
+          <button class="button secondary" type="button" data-copy="deepseek" disabled>复制地址</button>
         </div>
       </article>
 
@@ -217,10 +222,10 @@
           </div>
           <span class="badge" id="file-status">等待地址</span>
         </div>
-        <div class="url" id="file-url">尚未发布</div>
+        <a class="url" id="file-url" href="#" target="_blank" rel="noopener">尚未发布</a>
         <div class="actions">
           <a class="button" id="file-open" href="#" target="_blank" rel="noopener">打开文件共享</a>
-          <button class="button secondary" type="button" data-copy="file">复制地址</button>
+          <button class="button secondary" type="button" data-copy="file" disabled>复制地址</button>
         </div>
       </article>
     </section>
@@ -230,7 +235,7 @@
       <span>每 15 秒自动刷新</span>
     </div>
   </main>
-  <div class="toast" id="toast">地址已复制</div>
+  <div class="toast" id="toast">完整地址已复制</div>
 
   <script>
     const serviceIds = {
@@ -263,25 +268,59 @@
       const urlBox = document.getElementById(ids.url);
       const status = document.getElementById(ids.status);
       const open = document.getElementById(ids.open);
+      const copy = document.querySelector(`[data-copy="${key}"]`);
 
       if (url) {
         urlBox.textContent = url;
+        urlBox.href = url;
+        urlBox.style.pointerEvents = "";
+        urlBox.style.opacity = "";
         status.textContent = "已发布";
         status.classList.add("online");
         open.href = url;
         open.removeAttribute("aria-disabled");
         open.style.pointerEvents = "";
         open.style.opacity = "";
+        copy.disabled = false;
       }
       else {
         urlBox.textContent = "尚未发布有效的 HTTPS 地址";
+        urlBox.href = "#";
+        urlBox.style.pointerEvents = "none";
+        urlBox.style.opacity = ".65";
         status.textContent = "等待地址";
         status.classList.remove("online");
         open.href = "#";
         open.setAttribute("aria-disabled", "true");
         open.style.pointerEvents = "none";
         open.style.opacity = ".45";
+        copy.disabled = true;
       }
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    async function copyText(text) {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        return;
+      }
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      textarea.setSelectionRange(0, textarea.value.length);
+      const copied = document.execCommand("copy");
+      textarea.remove();
+      if (!copied) throw new Error("copy failed");
     }
 
     async function refresh() {
@@ -304,13 +343,11 @@
         const url = validUrl(latestData?.[key]?.url);
         if (!url) return;
         try {
-          await navigator.clipboard.writeText(url);
-          const toast = document.getElementById("toast");
-          toast.classList.add("show");
-          setTimeout(() => toast.classList.remove("show"), 1500);
+          await copyText(url);
+          showToast("完整地址已复制，包含 token");
         }
         catch {
-          window.prompt("复制下面的地址：", url);
+          window.prompt("复制下面的完整地址：", url);
         }
       });
     });

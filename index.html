@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0b1020">
+  <title>远程服务入口</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090d19;
+      --bg2: #10182b;
+      --card: rgba(24, 34, 56, .86);
+      --line: rgba(255, 255, 255, .1);
+      --text: #f4f7ff;
+      --muted: #9ca9c2;
+      --accent: #6ea8ff;
+      --accent2: #63e6be;
+      --danger: #ff8d8d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(75, 109, 255, .25), transparent 34rem),
+        radial-gradient(circle at 90% 25%, rgba(42, 210, 163, .13), transparent 28rem),
+        linear-gradient(150deg, var(--bg2), var(--bg) 58%);
+      color: var(--text);
+      font: 16px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+    }
+    main {
+      width: min(760px, 100%);
+      margin: 0 auto;
+      padding: max(34px, env(safe-area-inset-top)) 18px max(34px, env(safe-area-inset-bottom));
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 11px;
+      color: var(--accent2);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent2);
+      box-shadow: 0 0 16px var(--accent2);
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(30px, 8vw, 46px);
+      line-height: 1.08;
+      letter-spacing: -.045em;
+    }
+    .intro {
+      margin: 13px 0 26px;
+      max-width: 600px;
+      color: var(--muted);
+    }
+    .grid {
+      display: grid;
+      gap: 15px;
+    }
+    .service {
+      position: relative;
+      overflow: hidden;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--card);
+      box-shadow: 0 24px 55px rgba(0, 0, 0, .22);
+      backdrop-filter: blur(18px);
+    }
+    .service::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 4px;
+      background: var(--accent);
+    }
+    .service.file::before { background: var(--accent2); }
+    .service-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    h2 {
+      margin: 0;
+      font-size: 21px;
+      letter-spacing: -.02em;
+    }
+    .desc {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .badge {
+      flex: 0 0 auto;
+      padding: 5px 9px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .badge.online {
+      border-color: rgba(99, 230, 190, .35);
+      color: var(--accent2);
+      background: rgba(99, 230, 190, .08);
+    }
+    .url {
+      min-height: 42px;
+      margin: 17px 0 14px;
+      padding: 10px 12px;
+      overflow-wrap: anywhere;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(0, 0, 0, .2);
+      color: var(--muted);
+      font: 12px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #071020;
+      font: inherit;
+      font-weight: 750;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .button.secondary {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, .07);
+      color: var(--text);
+    }
+    .button:disabled {
+      cursor: default;
+      opacity: .45;
+    }
+    .footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 24px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(22px, env(safe-area-inset-bottom));
+      z-index: 5;
+      padding: 10px 15px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #202b43;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, .35);
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 10px);
+      transition: .2s ease;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="eyebrow"><span class="dot"></span>固定入口</div>
+    <h1>远程服务入口</h1>
+    <p class="intro">这里会自动显示电脑当前正在使用的访问地址。隧道发生变化后，页面通常会在约一分钟内更新。</p>
+
+    <section class="grid">
+      <article class="service">
+        <div class="service-head">
+          <div>
+            <h2>DeepSeek Harness</h2>
+            <p class="desc">手机聊天与历史会话</p>
+          </div>
+          <span class="badge" id="deepseek-status">等待地址</span>
+        </div>
+        <div class="url" id="deepseek-url">尚未发布</div>
+        <div class="actions">
+          <a class="button" id="deepseek-open" href="#" target="_blank" rel="noopener">打开 DeepSeek</a>
+          <button class="button secondary" type="button" data-copy="deepseek">复制地址</button>
+        </div>
+      </article>
+
+      <article class="service file">
+        <div class="service-head">
+          <div>
+            <h2>手机文件共享</h2>
+            <p class="desc">查看、下载、上传与删除文件</p>
+          </div>
+          <span class="badge" id="file-status">等待地址</span>
+        </div>
+        <div class="url" id="file-url">尚未发布</div>
+        <div class="actions">
+          <a class="button" id="file-open" href="#" target="_blank" rel="noopener">打开文件共享</a>
+          <button class="button secondary" type="button" data-copy="file">复制地址</button>
+        </div>
+      </article>
+    </section>
+
+    <div class="footer">
+      <span id="updated">正在读取最新地址…</span>
+      <span>每 15 秒自动刷新</span>
+    </div>
+  </main>
+  <div class="toast" id="toast">地址已复制</div>
+
+  <script>
+    const serviceIds = {
+      deepseek: { card: "deepseek", status: "deepseek-status", url: "deepseek-url", open: "deepseek-open" },
+      file: { card: "file", status: "file-status", url: "file-url", open: "file-open" }
+    };
+    let latestData = null;
+
+    function formatDate(value) {
+      if (!value) return "时间未知";
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return "时间未知";
+      return date.toLocaleString("zh-CN", { hour12: false });
+    }
+
+    function validUrl(value) {
+      try {
+        const url = new URL(value);
+        return url.protocol === "https:" ? url.href : null;
+      }
+      catch {
+        return null;
+      }
+    }
+
+    function renderService(key, data) {
+      const ids = serviceIds[key];
+      const service = data?.[key];
+      const url = validUrl(service?.url);
+      const urlBox = document.getElementById(ids.url);
+      const status = document.getElementById(ids.status);
+      const open = document.getElementById(ids.open);
+
+      if (url) {
+        urlBox.textContent = url;
+        status.textContent = "已发布";
+        status.classList.add("online");
+        open.href = url;
+        open.removeAttribute("aria-disabled");
+        open.style.pointerEvents = "";
+        open.style.opacity = "";
+      }
+      else {
+        urlBox.textContent = "尚未发布有效的 HTTPS 地址";
+        status.textContent = "等待地址";
+        status.classList.remove("online");
+        open.href = "#";
+        open.setAttribute("aria-disabled", "true");
+        open.style.pointerEvents = "none";
+        open.style.opacity = ".45";
+      }
+    }
+
+    async function refresh() {
+      try {
+        const response = await fetch(`./status.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        latestData = await response.json();
+        renderService("deepseek", latestData);
+        renderService("file", latestData);
+        document.getElementById("updated").textContent = `最近更新：${formatDate(latestData.updatedAt)}`;
+      }
+      catch {
+        document.getElementById("updated").textContent = "暂时无法读取地址状态，稍后自动重试";
+      }
+    }
+
+    document.querySelectorAll("[data-copy]").forEach(button => {
+      button.addEventListener("click", async () => {
+        const key = button.dataset.copy;
+        const url = validUrl(latestData?.[key]?.url);
+        if (!url) return;
+        try {
+          await navigator.clipboard.writeText(url);
+          const toast = document.getElementById("toast");
+          toast.classList.add("show");
+          setTimeout(() => toast.classList.remove("show"), 1500);
+        }
+        catch {
+          window.prompt("复制下面的地址：", url);
+        }
+      });
+    });
+
+    refresh();
+    setInterval(refresh, 15000);
+  </script>
+</body>
+</html>

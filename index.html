@@ -70,6 +70,18 @@
       display: grid;
       gap: 15px;
     }
+    .alert {
+      margin: 0 0 18px;
+      padding: 14px 16px;
+      border: 1px solid rgba(255, 141, 141, .45);
+      border-radius: 15px;
+      background: rgba(180, 35, 24, .18);
+      color: #ffd6d6;
+      line-height: 1.55;
+    }
+    .alert[hidden] {
+      display: none;
+    }
     .service {
       position: relative;
       overflow: hidden;
@@ -116,6 +128,16 @@
       border-color: rgba(99, 230, 190, .35);
       color: var(--accent2);
       background: rgba(99, 230, 190, .08);
+    }
+    .badge.auth {
+      border-color: rgba(255, 141, 141, .45);
+      color: #ffaaaa;
+      background: rgba(255, 141, 141, .1);
+    }
+    .badge.connecting {
+      border-color: rgba(255, 205, 112, .4);
+      color: #ffd580;
+      background: rgba(255, 205, 112, .08);
     }
     .url {
       display: block;
@@ -197,6 +219,7 @@
     <div class="eyebrow"><span class="dot"></span>固定入口</div>
     <h1>远程服务入口</h1>
     <p class="intro">这里会自动显示电脑当前正在使用的访问地址。请点击“打开”；DeepSeek 的认证现在由电脑端代理自动完成。</p>
+    <div class="alert" id="alert" hidden></div>
 
     <section class="grid">
       <article class="service">
@@ -265,18 +288,36 @@
       const ids = serviceIds[key];
       const service = data?.[key];
       const url = validUrl(service?.url);
+      const serviceState = service?.status || (url ? "online" : "connecting");
       const urlBox = document.getElementById(ids.url);
       const status = document.getElementById(ids.status);
       const open = document.getElementById(ids.open);
       const copy = document.querySelector(`[data-copy="${key}"]`);
+      const labels = {
+        online: "在线",
+        auth_required: "需要授权",
+        error: "服务错误",
+        connecting: "连接中",
+      };
 
       if (url) {
         urlBox.textContent = url;
         urlBox.href = url;
+      }
+      else {
+        urlBox.textContent = "尚未发布有效的 HTTPS 地址";
+        urlBox.href = "#";
+      }
+
+      status.textContent = labels[serviceState] || serviceState;
+      status.classList.remove("online", "auth", "connecting");
+      if (serviceState === "online") status.classList.add("online");
+      else if (serviceState === "auth_required") status.classList.add("auth");
+      else status.classList.add("connecting");
+
+      if (url && serviceState === "online") {
         urlBox.style.pointerEvents = "";
         urlBox.style.opacity = "";
-        status.textContent = "已发布";
-        status.classList.add("online");
         open.href = url;
         open.removeAttribute("aria-disabled");
         open.style.pointerEvents = "";
@@ -284,17 +325,29 @@
         copy.disabled = false;
       }
       else {
-        urlBox.textContent = "尚未发布有效的 HTTPS 地址";
-        urlBox.href = "#";
         urlBox.style.pointerEvents = "none";
         urlBox.style.opacity = ".65";
-        status.textContent = "等待地址";
-        status.classList.remove("online");
         open.href = "#";
         open.setAttribute("aria-disabled", "true");
         open.style.pointerEvents = "none";
         open.style.opacity = ".45";
-        copy.disabled = true;
+        copy.disabled = !url;
+      }
+    }
+
+    function renderAlert(data) {
+      const alert = document.getElementById("alert");
+      if (data?.overall === "auth_required") {
+        alert.textContent = "DevTunnel 授权已过期。请在电脑上重新登录并完成 GitHub 授权；授权完成后，本页面会自动恢复在线状态和固定访问地址。";
+        alert.hidden = false;
+      }
+      else if (data?.overall === "error") {
+        alert.textContent = "服务启动失败，请在电脑上查看 DeepSeekRemote/logs/supervisor-error.log。";
+        alert.hidden = false;
+      }
+      else {
+        alert.hidden = true;
+        alert.textContent = "";
       }
     }
 
@@ -330,6 +383,7 @@
         latestData = await response.json();
         renderService("deepseek", latestData);
         renderService("file", latestData);
+        renderAlert(latestData);
         document.getElementById("updated").textContent = `最近更新：${formatDate(latestData.updatedAt)}`;
       }
       catch {

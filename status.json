@@ -1,19 +1,19 @@
 {
-  "updatedAt": "2026-12-15T15:02:05.935Z",
+  "updatedAt": "2026-12-15T15:12:07.248Z",
   "overall": "online",
   "message": "所有服务在线。",
   "deepseek": {
     "name": "DeepSeek Harness",
-    "url": "https://5ab331b4.r3.cpolar.cn/",
+    "url": "https://k21s14x8-3080.usw3.devtunnels.ms/",
     "status": "online",
     "message": "",
-    "updatedAt": "2026-12-15T13:22:26.538Z"
+    "updatedAt": "2026-12-15T15:12:07.248Z"
   },
   "file": {
     "name": "手机文件共享",
-    "url": "https://5ab331b4.r3.cpolar.cn/files/39fbe668886489c259070a1676d2163e177a428f8765a03e/",
+    "url": "https://k21s14x8-3080.usw3.devtunnels.ms/files/39fbe668886489c259070a1676d2163e177a428f8765a03e/",
     "status": "online",
     "message": "",
-    "updatedAt": "2026-12-15T13:22:26.538Z"
+    "updatedAt": "2026-12-15T15:12:07.248Z"
   }
 }

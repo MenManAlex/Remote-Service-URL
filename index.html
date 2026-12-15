@@ -338,7 +338,7 @@
     function renderAlert(data) {
       const alert = document.getElementById("alert");
       if (data?.overall === "auth_required") {
-        alert.textContent = "DevTunnel 授权已过期。请在电脑上重新登录并完成 GitHub 授权；授权完成后，本页面会自动恢复在线状态和固定访问地址。";
+        alert.textContent = "DevTunnel 授权已过期。请在电脑上双击桌面“重新授权 DevTunnel”，完成 GitHub 授权；完成后约 1 分钟内本页面会自动恢复在线。";
         alert.hidden = false;
       }
       else if (data?.overall === "error") {
